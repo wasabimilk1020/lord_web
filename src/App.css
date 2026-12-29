@@ -331,7 +331,7 @@
 }
 
 /* Button configuration is a separate workspace, leaving the compact home unchanged. */
-.bottom-nav {grid-template-columns:repeat(8,minmax(0,1fr))}
+.bottom-nav {grid-template-columns:repeat(7,minmax(0,1fr))}
 .json-editor-container {min-width:0;min-height:0}
 .json-editor-panel {display:flex;flex-direction:column;gap:9px;min-width:0;min-height:0}
 .json-editor-header {display:flex;align-items:center;flex-wrap:wrap;gap:8px}

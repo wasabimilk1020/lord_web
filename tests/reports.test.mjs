@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { characterReport, overviewReport, historyDay } from '../src/reports.ts'
+import { overviewReport, historyDay } from '../src/reports.ts'
 
 const pc=(id,characters,accountKnown=true)=>({id,characters,accountKnown,online:accountKnown,
   groups:[{name:'루틴',buttons:[{name:'우편'},{name:'혈맹'},{name:'CODE'},{name:'격전의섬70레벨'}]},
@@ -13,15 +13,6 @@ const records=[r(7,'PC01','A','우편','SUCCESS'),r(6,'PC01','B','우편','MANUA
   r(5,'PC01','A','혈맹','ROUTINE_FAILED'),r(4,'PC01','B','혈맹','SKIPPED'),
   r(3,'PC02','D','우편','SUCCESS'),r(2,'PC01','A','우편','ROUTINE_FAILED'),
   r(1,'PC01','A','status_check_button','ROUTINE_FAILED')]
-
-test('character matrix uses scheduled bundle members, selected dungeon, latest outcomes and current roster',()=>{
-  const result=characterReport(state,p1,records,state.today)
-  assert.deepEqual(result.commands,['우편','혈맹','격전의섬70레벨'])
-  assert.deepEqual(result.names,['A','B','C'])
-  assert.equal(result.latest.get(JSON.stringify(['A','우편']))[4],'SUCCESS')
-  assert.equal(result.latest.get(JSON.stringify(['B','우편']))[4],'MANUAL')
-  assert.equal(result.latest.get(JSON.stringify(['C','우편'])),undefined)
-})
 
 test('overview counts latest results, manual, missing, failures, skip and unknown roster separately',()=>{
   const result=overviewReport(state,records,state.today)
@@ -46,4 +37,16 @@ test('today follows the server date and explicit historical dates remain selecte
   assert.equal(historyDay('','2026-12-29'),'2026-12-29')
   assert.equal(historyDay('2026-12-27','2026-12-29'),'2026-12-27')
   assert.equal(historyDay('2026-11-01','2026-12-29'),'2026-12-29')
+})
+
+test('overview keeps all configured routines, full completion and no-record states',()=>{
+  const result=overviewReport(state,records,state.today)
+  assert(result.commands.includes('격전의섬70레벨'))
+  assert(!result.commands.includes('status_check_button'))
+  assert.equal(result.cell(p1,'격전의섬70레벨').label,'—')
+  assert.equal(result.cell(p1,'격전의섬70레벨').color,'empty')
+  const completed=overviewReport(state,[r(8,'PC01','C','우편','SUCCESS'),...records],state.today)
+  assert.equal(completed.cell(p1,'우편').label,'3/3')
+  assert.equal(completed.cell(p1,'우편').color,'success')
+  assert.equal(completed.cell(p1,'우편').pending,0)
 })
