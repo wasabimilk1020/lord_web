@@ -20,12 +20,12 @@ const pages: {id:Page; label:string; mark:string}[] = [
 type Menu = {kind:'command';pc:string;cmd:Command} | {kind:'subgroup';pc:string;name:string;items:Command[]} | {kind:'interval';pc:string}
 
 function readToken() {
-  try {return localStorage.getItem('lin2m-key') || sessionStorage.getItem('lin2m-key') || ''} catch {return ''}
+  try {return localStorage.getItem('lord-key') || sessionStorage.getItem('lord-key') || ''} catch {return ''}
 }
 function saveToken(token:string, remember:boolean) {
   try {
-    localStorage.removeItem('lin2m-key'); sessionStorage.removeItem('lin2m-key')
-    if(token) (remember ? localStorage : sessionStorage).setItem('lin2m-key',token)
+    localStorage.removeItem('lord-key'); sessionStorage.removeItem('lord-key')
+    if(token) (remember ? localStorage : sessionStorage).setItem('lord-key',token)
   } catch { /* 기기의 저장 제한이 있으면 현재 세션에서만 사용 */ }
 }
 function Login({error,onLogin}: {error:string;onLogin:(token:string,remember:boolean)=>void}) {
@@ -33,12 +33,12 @@ function Login({error,onLogin}: {error:string;onLogin:(token:string,remember:boo
   const [remember,setRemember]=useState(false)
   function submit(e:FormEvent) {e.preventDefault();if(key.trim())onLogin(key.trim(),remember)}
   return <main className="login-shell"><section className="login-card">
-    <div className="brand"><img src="/icon-192.png" alt=""/><div><h1>Lin2M Manager</h1><p>PC 원격 관리</p></div></div>
+    <div className="brand"><img src="/icon-192.png" alt=""/><div><h1>LORDNINE Manager</h1><p>PC 원격 관리</p></div></div>
     <form onSubmit={submit}><label className="field">웹 접속 키<input type="password" value={key} autoComplete="off" placeholder="서버 PC에서 발급된 키" onChange={e=>setKey(e.target.value)} required /></label>
       <label className="check-label"><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/>이 기기에서 접속 키 기억</label>
       {error&&<div className="error-text">{error}</div>}
       <button className="primary" type="submit">연결</button></form>
-    <p className="muted small">서버 PC의 <code>.lin2m-web.token</code> 파일에 있는 키를 입력하세요. 외부에서는 Tailscale을 연결해 주세요.</p>
+    <p className="muted small">서버 PC의 <code>.lord-web.token</code> 파일에 있는 키를 입력하세요. 외부에서는 Tailscale을 연결해 주세요.</p>
   </section></main>
 }
 function CommandMenu({pc,cmd,busy,run,mutate,close}: {pc:Pc;cmd:Command;busy:boolean;run:(pc:Pc,cmd:Command,all?:boolean)=>Promise<boolean>;mutate:Mutate;close:()=>void}) {
@@ -113,7 +113,7 @@ export default function App() {
   const serverErrors=connection.serverErrors.filter(item=>!dismissed.includes(item.id))
   const serverErrorPanel=serverErrors.length>0&&<div className="server-error-notice" role="alert"><div><strong>서버 내부 오류</strong>{serverErrors.map(item=><p key={item.id}><time>{item.time}</time> {item.message}</p>)}</div><button className="compact" onClick={()=>setDismissed(connection.serverErrors.map(item=>item.id))}>닫기</button></div>
   if(!token)return <Login error={connection.error} onLogin={login}/>
-  if(!state)return <main className="login-shell"><section className="login-card"><div className="brand"><img src="/icon-192.png" alt=""/><div><h1>Lin2M Manager</h1><p>서버 연결</p></div></div><div className="connection-wait"><span className="dot offline"/>{connection.error||'서버 상태를 불러오는 중…'}</div>{serverErrorPanel}<button className="primary" onClick={connection.reconnect}>다시 연결</button><button onClick={logout}>접속 키 다시 입력</button><p className="small muted">연결되지 않은 동안에는 명령을 실행하지 않습니다.</p></section></main>
+  if(!state)return <main className="login-shell"><section className="login-card"><div className="brand"><img src="/icon-192.png" alt=""/><div><h1>LORDNINE Manager</h1><p>서버 연결</p></div></div><div className="connection-wait"><span className="dot offline"/>{connection.error||'서버 상태를 불러오는 중…'}</div>{serverErrorPanel}<button className="primary" onClick={connection.reconnect}>다시 연결</button><button onClick={logout}>접속 키 다시 입력</button><p className="small muted">연결되지 않은 동안에는 명령을 실행하지 않습니다.</p></section></main>
   const pc=state.pcs.find(p=>p.id===pcId)||state.pcs[0]
   if(!pc)return <main className="login-shell"><section className="login-card">등록된 PC가 없습니다.<button onClick={logout}>연결 종료</button></section></main>
   const scheduleClass=hasSchedule(state.times)?'schedule-configured':'schedule-unconfigured'
@@ -123,7 +123,7 @@ export default function App() {
   const openHistory=(id:string,name:string,routine:string)=>{setPcId(id);setHistoryName(name);setHistoryRoutine(routine);navigate('history')}
   const historyProps={state,pc,request,mutate,busy,historyName,setHistoryName,routine:historyRoutine,setRoutine:setHistoryRoutine,day,setDay}
   return <div className="app-shell">
-    <header className="app-header"><div className="brand"><img src="/icon-192.png" alt=""/><div><h1>Lin2M Manager</h1><p>원격 관리</p></div></div>
+    <header className="app-header"><div className="brand"><img src="/icon-192.png" alt=""/><div><h1>LORDNINE Manager</h1><p>원격 관리</p></div></div>
       <div className="header-actions"><span className="server-online"><span className="dot online"/>연결됨</span><button type="button" className="compact" onClick={logout}>연결 종료</button></div>
     </header>
     <PcTabs state={state} pc={pc} desktop={desktop} choose={id=>{setPcId(id);resetFilters();setMenu(null);if(currentPage==='schedule'||currentPage==='diamonds'||currentPage==='overview')navigate('home')}}/>

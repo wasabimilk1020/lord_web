@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode, PointerEvent, MouseEvent } from 'react'
-import type { Command, Group, Pc, Snapshot } from './types'
-import { isRunning } from './commands'
+import type { Command, Pc, Snapshot } from './types'
+import { commandEntries, isRunning } from './commands'
 
 export function RoutineButton({label, disabled, running, onRun, onMenu, title, className = 'routine-button', pressed}: {
   label: ReactNode; pressed?: boolean; disabled?: boolean; running?: boolean; onRun: () => void; onMenu: () => void; title?: string; className?: string
@@ -52,7 +52,7 @@ export function RoutineButton({label, disabled, running, onRun, onMenu, title, c
     clear(); suppress.current = true
     if (e.button === 2 && !disabled && !running) onMenu()
   }
-  return <button type="button" className={className + (running ? ' running' : '')}
+  return <button type="button" className={'long-press-target ' + className + (running ? ' running' : '')}
     aria-pressed={pressed} title={title || '클릭: 현재 PC · 우클릭 또는 1초 터치: 메뉴'}
     disabled={disabled || running} onPointerDown={down} onPointerMove={move}
     onPointerUp={end} onPointerLeave={end} onPointerCancel={() => {suppress.current = true; end()}}
@@ -105,27 +105,6 @@ export function RunningStatus({pc,state,ended}: {pc: Pc; state: Snapshot; ended:
   </Panel>
 }
 
-type Entry = {key: string; cmd?: Command; off?: Command; subgroup?: string; items?: Command[]}
-function entries(group: Group): Entry[] {
-  const output: Entry[] = []
-  const seen = new Set<string>()
-  for (const cmd of group.buttons) {
-    if (seen.has(cmd.name)) continue
-    if (cmd.subgroup) {
-      const items = group.buttons.filter(c => c.subgroup === cmd.subgroup)
-      items.forEach(c => seen.add(c.name))
-      output.push({key: cmd.subgroup, subgroup: cmd.subgroup, items})
-      continue
-    }
-    const on = cmd.name.endsWith('ON') ? cmd : group.buttons.find(c => cmd.name.endsWith('OFF') && c.name === cmd.name.slice(0, -3) + 'ON')
-    const off = on && group.buttons.find(c => c.name === on.name.slice(0, -2) + 'OFF' && !c.subgroup)
-    if (on && off) {
-      seen.add(on.name); seen.add(off.name)
-      output.push({key: on.name, cmd: on, off})
-    } else {seen.add(cmd.name); output.push({key: cmd.name, cmd})}
-  }
-  return output
-}
 function ToggleCommand({on, off, pc, disabled, run, menu}: {
   on: Command; off: Command; pc: Pc; disabled: boolean; run: (cmd: Command) => void; menu: (cmd: Command) => void
 }) {
@@ -144,7 +123,7 @@ export function CommandGroups({pc, disabled, run, menu, subgroup}: {
 }) {
   return <>{[...pc.groups].sort((a,b) => ['묶음','루틴','던전','세팅'].indexOf(a.name) - ['묶음','루틴','던전','세팅'].indexOf(b.name)).filter(g => g.buttons.length).map(group =>
     <Panel title={group.name} key={group.name} className={'commands command-group-'+group.name}>
-      <div className="command-grid">{entries(group).map(entry => entry.subgroup ?
+      <div className="command-grid">{commandEntries(group).map(entry => entry.subgroup ?
         <button type="button" className="routine-button subgroup" key={entry.key} disabled={disabled}
           onClick={() => subgroup(entry.subgroup!, entry.items!)}>{entry.subgroup}<span aria-hidden="true">⌄</span>{entry.items?.some(c => isRunning(pc,c)) && <span className="running-dot"/>}</button> :
         entry.off && entry.cmd ? <ToggleCommand key={entry.key} pc={pc} on={entry.cmd} off={entry.off} disabled={disabled} run={run} menu={menu}/> :

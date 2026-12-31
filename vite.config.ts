@@ -6,7 +6,7 @@ export default defineConfig({
   server: {
     host: '127.0.0.1',
     proxy: {
-      '/socket.io': { target: 'http://127.0.0.1:5002', changeOrigin: false, ws: true },
+      '/socket.io': { target: 'http://127.0.0.1:5012', changeOrigin: false, ws: true },
     },
   },
 })

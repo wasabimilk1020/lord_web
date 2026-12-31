@@ -43,3 +43,13 @@ test('rare bitmask is 1–7 and OFF is always zero',()=>{
   draft[1].rows[0].charging='0'
   assert.throws(()=>serializeDraft(draft),/1~7/)
 })
+
+test('LORDNINE actual command names and charging values round trip without conversion',()=>{
+  const actual=[
+    {name:'던전',rows:[{name:'어둠의숲',config:{x:1142,y:510,xRange:10,yRange:10,charging:2}}]},
+    {name:'루틴',rows:[{name:'라탄',config:{x:15,y:25,xRange:40,yRange:40,charging:4}}]},
+    {name:'세팅',rows:['아스트라on','아스트라off'].map(name=>({name,config:{x:0,y:0,xRange:0,yRange:0,charging:0}}))},
+    {name:'묶음',rows:[]},
+  ]
+  assert.deepEqual(serializeDraft(makeDraft(actual)),actual)
+})

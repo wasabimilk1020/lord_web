@@ -9,3 +9,8 @@ test('schedule status follows current server times, including reconnect and rese
   assert.equal(hasSchedule([[],['13:00']]),true)
   assert.equal(hasSchedule([]),false)
 })
+
+test('LORDNINE morning and evening Ratan use one server schedule row',()=>{
+  assert.equal(hasSchedule([['11:50','19:55']]),true)
+  assert.equal(hasSchedule([['','']]),false)
+})

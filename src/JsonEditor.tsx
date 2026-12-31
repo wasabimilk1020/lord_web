@@ -11,7 +11,7 @@ const columns: {key: TextField; label: string; numeric?: boolean; title?: string
   {key:'display_name', label:'표시 이름', title:'하위 그룹에서 표시할 이름 (비우면 Name)'},
   {key:'x', label:'X', numeric:true}, {key:'y', label:'Y', numeric:true},
   {key:'xRange', label:'X 범위', numeric:true}, {key:'yRange', label:'Y 범위', numeric:true},
-  {key:'charging', label:'충전석', numeric:true},
+  {key:'charging', label:'충전석', numeric:true, title:'클라이언트에 전달되는 charging 값'},
 ]
 const bundleColumns: typeof columns = [{key:'name',label:'묶음 이름'}, {key:'commands',label:'실행 순서 (쉼표 구분)'}]
 const documentFrom = (config: ButtonConfig): Document => ({groups: makeDraft(config.groups), versions: config.versions, dirty: false})
