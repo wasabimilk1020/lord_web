@@ -135,7 +135,7 @@ export default function App() {
           <RunningStatus key={'running:'+pc.id} pc={pc} state={state} ended={connection.endedByPc[pc.id] ?? []}/>
           <Characters key={'characters:'+pc.id} pc={pc} state={state} busy={busy} mutate={mutate} resetFilters={resetFilters} openErrors={()=>{resetFilters();navigate('history')}}/>
           {desktop&&<aside className="desktop-history"><History key={pc.id} {...historyProps} compact/></aside>}
-          <StatusControls key={'status:'+pc.id} pc={pc} state={state} busy={busy} mutate={mutate} openInterval={()=>setMenu({kind:'interval',pc:pc.id})}/>
+          <StatusControls key={'status:'+pc.id} pc={pc} state={state} busy={busy} mutate={mutate} request={request} desktop={desktop} openInterval={()=>setMenu({kind:'interval',pc:pc.id})}/>
           <div className="command-area">
             <div className="group-heading"><h2>명령 실행</h2><span className="muted small">길게 누르기 / 우클릭: 메뉴</span></div>
             <CommandGroups key={'commands:'+pc.id} pc={pc} disabled={busy} run={cmd=>void run(pc,cmd)}

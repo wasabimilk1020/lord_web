@@ -406,3 +406,11 @@
 }
 
 .routine-button,.long-press-target,.long-press-target *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+
+/* Mobile push settings are separate from the existing PC toast toggle. */
+.push-controls{display:flex;align-items:center;gap:6px}
+.push-controls .compact{white-space:nowrap}
+.push-modes{display:grid;gap:8px}
+.push-mode{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;padding:12px;min-height:64px}
+.push-mode span{color:var(--muted);font-size:12px}
+.push-mode.selected{background:#21463f;border-color:var(--accent);color:var(--accent)}

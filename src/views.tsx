@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Snapshot, Pc, HistoryRow, DiamondRow, Request, Mutate, ImageItem } from './types'
 import { Panel, Toggle, Sheet, RoutineButton } from './components'
 import { configuredCommands, historyDay } from './reports'
+import PushSettings from './PushSettings'
 
 export function Characters({pc, state, busy, mutate, openErrors, resetFilters}: {pc: Pc; state: Snapshot; busy: boolean; mutate: Mutate; openErrors: () => void; resetFilters: () => void}) {
   const [accountMenu,setAccountMenu]=useState(false)
@@ -47,14 +48,16 @@ export function Characters({pc, state, busy, mutate, openErrors, resetFilters}: 
   </Panel>
 }
 
-export function StatusControls({pc,state,busy,mutate,openInterval}: {pc: Pc; state: Snapshot; busy: boolean; mutate: Mutate; openInterval: () => void}) {
+export function StatusControls({pc,state,busy,mutate,request,desktop,openInterval}: {pc: Pc; state: Snapshot; busy: boolean; mutate: Mutate; request: Request; desktop: boolean; openInterval: () => void}) {
   const [statusMenu,setStatusMenu]=useState(false)
-  return <Panel title="서버 제어" className="server-controls" action={<span className={'connection-tag ' + (pc.online ? 'online' : '')}>{pc.online ? 'PC 연결' : '미접속'}</span>}>
+  const [pushMenu,setPushMenu]=useState(false)
+  return <Panel title="서버 제어" className="server-controls" action={<div className="push-controls">{!desktop&&<button type="button" className="compact" disabled={busy} onClick={()=>setPushMenu(true)}>모바일 알림</button>}<span className={'connection-tag ' + (pc.online ? 'online' : '')}>{pc.online ? 'PC 연결' : '미접속'}</span></div>}>
     <div className="status-controls">
       <RoutineButton className={'toggle '+(pc.status?'on':'off')} pressed={!!pc.status} label={<><span>상태 확인</span><strong>{pc.status?'ON':'OFF'}</strong></>} disabled={busy} onRun={()=>void mutate({action:'status',pc:pc.id,enabled:!pc.status})} onMenu={()=>setStatusMenu(true)}/>
       <button type="button" className="interval" disabled={busy} onClick={openInterval}>{pc.interval}분 <span>설정</span></button>
-      <Toggle label="알림" enabled={state.alerts} disabled={busy} onClick={() => void mutate({action:'alerts',enabled:!state.alerts})}/>
+      <Toggle label="PC 알림" enabled={state.alerts} disabled={busy} onClick={() => void mutate({action:'alerts',enabled:!state.alerts})}/>
     </div>
+    {!desktop&&pushMenu&&<PushSettings request={request} close={()=>setPushMenu(false)}/>}
     {statusMenu&&<Sheet title="상태 확인" subtitle={pc.id} close={()=>setStatusMenu(false)}>
       <button type="button" className="sheet-action primary" disabled={busy} onClick={async()=>{if(await mutate({action:'status',pc:pc.id,all:true,enabled:true},'전체 PC 상태 확인 ON'))setStatusMenu(false)}}>전체 PC ON</button>
       <button type="button" className="sheet-action" disabled={busy} onClick={async()=>{if(await mutate({action:'status',pc:pc.id,all:true,enabled:false},'전체 PC 상태 확인 OFF'))setStatusMenu(false)}}>전체 PC OFF</button>
